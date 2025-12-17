@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LUXE BITES | AI Gastronomy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600;1,800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    
+    <style>
+        /* --- CSS VARIABLES --- */
+        :root {
+            --primary-gold: #D4AF37;
+            --accent-teal: #2DD4BF;
+            --transition-smooth: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            --border-radius: 16px;
+            
+            /* Dark Mode (Default) */
+            --bg-primary: #0F0F12;
+            --bg-secondary: #1A1A1E;
+            --bg-card: rgba(26, 26, 30, 0.8);
+            --text-primary: #FFFFFF;
+            --text-secondary: #A0A0A0;
+            --nav-bg: rgba(15, 15, 18, 0.95);
+            --header-bg: rgba(15, 15, 18, 0.9);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --shadow-soft: 0 10px 40px -10px rgba(0, 0, 0, 0.3);
+
+            --font-en: 'Outfit', sans-serif;
+            --font-ar: 'Cairo', sans-serif;
+            --font-titles: 'Playfair Display', serif;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #F8F9FA;
+            --bg-secondary: #FFFFFF;
+            --bg-card: rgba(255, 255, 255, 0.9);
+            --text-primary: #1A1A1E;
+            --text-secondary: #666666;
+            --nav-bg: rgba(255, 255, 255, 0.95);
+            --header-bg: rgba(255, 255, 255, 0.9);
+            --border-color: rgba(0, 0, 0, 0.1);
+            --shadow-soft: 0 10px 30px -10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* --- BASE RESET --- */
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font-en);
+            overflow-x: hidden;
+            transition: background-color 0.5s ease, color 0.5s ease;
+            min-height: 100vh;
+        }
+
+        /* RTL Support */
+        html[dir="rtl"] body {
+            font-family: var(--font-ar);
+        }
+
+        /* --- CREATIVE LOADER: AI CULINARY --- */
+        #loader {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: var(--bg-primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            transition: opacity 0.6s ease, transform 0.8s ease;
+        }
+
+        .ai-loader {
+            width: 120px;
+            height: 120px;
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        .ai-circle {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            border-top-color: var(--primary-gold);
+            animation: ai-spin 2s linear infinite;
+        }
+
+        .ai-circle:nth-child(2) {
+            width: 80%;
+            height: 80%;
+            top: 10%;
+            left: 10%;
+            border-top-color: var(--accent-teal);
+            animation-direction: reverse;
+            animation-duration: 1.5s;
+        }
+
+        .ai-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 40px;
+            background: var(--primary-gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--bg-primary);
+            animation: ai-pulse 2s infinite;
+        }
+
+        @keyframes ai-spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes ai-pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.1); }
+        }
+
+        .loading-text {
+            font-size: 1.1rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            font-weight: 300;
+            position: relative;
+        }
+
+        .loading-text::after {
+            content: '';
+            animation: loading-dots 1.5s infinite;
+        }
+
+        @keyframes loading-dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+
+        /* --- HEADER --- */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 15px 5%;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--header-bg);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            transition: var(--transition-smooth);
+        }
+
+        .logo {
+            font-family: var(--font-titles);
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--primary-gold);
+            letter-spacing: 1px;
+        }
+
+        .logo::after {
+            content: '.';
+            color: var(--accent-teal);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid var(--border-color);
+            background: transparent;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: var(--transition-smooth);
+        }
+
+        .icon-btn:hover {
+            background: var(--primary-gold);
+            color: var(--bg-primary);
+            border-color: var(--primary-gold);
+            transform: rotate(15deg);
+        }
+
+        .lang-toggle {
+            cursor: pointer;
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition-smooth);
+        }
+
+        .lang-toggle:hover {
+            background: var(--bg-secondary);
+            transform: translateY(-2px);
+        }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            min-height: 80vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 100px 20px 40px;
+            position: relative;
+        }
+
+        .hero-content {
+            animation: fadeUp 0.8s ease-out forwards;
+            opacity: 0;
+            transform: translateY(20px);
+            max-width: 800px;
+        }
+
+        .hero h1 {
+            font-family: var(--font-titles);
+            font-size: clamp(2.5rem, 8vw, 4rem);
+            margin-bottom: 1rem;
+            line-height: 1.2;
+            font-weight: 700;
+        }
+
+        .hero h1 .highlight {
+            color: var(--primary-gold);
+            position: relative;
+            display: inline-block;
+        }
+
+        .hero h1 .highlight::after {
+            content: '';
+            position: absolute;
+            bottom: 5px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--primary-gold), transparent);
+            opacity: 0.5;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            max-width: 500px;
+            margin-inline: auto;
+            line-height: 1.6;
+        }
+
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* --- STICKY NAV --- */
+        .sticky-nav-container {
+            position: sticky;
+            top: 70px;
+            z-index: 90;
+            background: var(--nav-bg);
+            backdrop-filter: blur(10px);
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border-color);
+            transition: var(--transition-smooth);
+        }
+
+        .category-scroll {
+            display: flex;
+            overflow-x: auto;
+            gap: 10px;
+            padding: 0 20px;
+            scrollbar-width: none;
+        }
+
+        .category-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            border: 1px solid var(--border-color);
+            background: transparent;
+            color: var(--text-secondary);
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            transition: var(--transition-smooth);
+            flex-shrink: 0;
+        }
+
+        .filter-btn.active,
+        .filter-btn:hover {
+            background: var(--primary-gold);
+            color: var(--bg-primary);
+            border-color: var(--primary-gold);
+            transform: translateY(-2px);
+        }
+
+        /* --- MENU GRID --- */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            padding: 40px 20px 80px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .menu-item {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid var(--border-color);
+            transition: var(--transition-smooth);
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        
+        .menu-item.reveal {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .menu-item:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-gold);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .item-img-box {
+            height: 200px;
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .item-img-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .menu-item:hover .item-img-box img {
+            transform: scale(1.05);
+        }
+
+        /* --- BADGES --- */
+        .badge {
+            position: absolute;
+            top: 15px;
+            inset-inline-start: 15px;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            color: #fff;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            z-index: 2;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .badge.best-seller {
+            background: var(--primary-gold);
+            color: #000;
+            border: none;
+        }
+
+        .badge.new {
+            background: var(--accent-teal);
+            color: #000;
+            border: none;
+        }
+
+        .item-info {
+            padding: 20px;
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .item-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.3;
+        }
+        
+        .item-price {
+            color: var(--primary-gold);
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-inline-start: 10px;
+        }
+
+        .item-desc {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        /* --- AI SECTION --- */
+        .ai-section {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 30px;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), rgba(45, 212, 191, 0.1));
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .ai-title {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: var(--primary-gold);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .ai-text {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            max-width: 600px;
+            margin: 0 auto 20px;
+            line-height: 1.6;
+        }
+
+        /* --- RESPONSIVE DESIGN --- */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: clamp(2rem, 10vw, 3rem);
+            }
+            
+            .menu-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 20px;
+                padding: 30px 15px 60px;
+            }
+            
+            .ai-section {
+                margin: 30px 15px;
+                padding: 25px 20px;
+            }
+            
+            .logo {
+                font-size: 1.4rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero {
+                min-height: 70vh;
+                padding: 80px 15px 30px;
+            }
+            
+            .filter-btn {
+                padding: 8px 16px;
+                font-size: 0.85rem;
+            }
+            
+            .item-title {
+                font-size: 1.1rem;
+            }
+            
+            .item-price {
+                font-size: 1rem;
+            }
+        }
+
+        /* --- SCROLLBAR --- */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-gold);
+            border-radius: 3px;
+        }
+
+        /* --- FOCUS STATES --- */
+        button:focus,
+        .icon-btn:focus,
+        .lang-toggle:focus,
+        .filter-btn:focus {
+            outline: 2px solid var(--primary-gold);
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body data-theme="dark">
+
+    <!-- Loader -->
+    <div id="loader">
+        <div class="ai-loader">
+            <div class="ai-circle"></div>
+            <div class="ai-circle"></div>
+            <div class="ai-center">
+                <i class="ri-restaurant-line"></i>
+            </div>
+        </div>
+        <div class="loading-text">AI CULINARY</div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="logo" id="header-logo">LUXE BITES</div>
+        <div class="header-actions">
+            <button class="icon-btn" onclick="toggleTheme()" aria-label="Toggle theme">
+                <i class="ri-sun-line" id="theme-icon"></i>
+            </button>
+            <button class="lang-toggle" onclick="toggleLanguage()" aria-label="Toggle language">
+                <i class="ri-global-line"></i> <span id="lang-span">عربي</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1 id="hero-title">Taste the <span class="highlight">Future</span></h1>
+            <p id="hero-desc">Where AI meets culinary artistry. Experience flavors crafted by algorithms and perfected by chefs.</p>
+        </div>
+    </section>
+
+    <!-- Sticky Navigation -->
+    <nav class="sticky-nav-container">
+        <div class="category-scroll" id="category-container"></div>
+    </nav>
+
+    <!-- Menu Grid -->
+    <section class="menu-grid" id="menu-container"></section>
+
+    <!-- AI Section -->
+    <section class="ai-section">
+        <h3 class="ai-title" id="ai-title">
+            <i class="ri-brain-line"></i> AI RECOMMENDATION
+        </h3>
+        <p class="ai-text" id="ai-text">Our AI analyzes flavor profiles and current trends to suggest the perfect dish for your taste.</p>
+    </section>
+
+    <script>
+        // --- DATA ---
+        const data = {
+            en: {
+                logo: "LUXE BITES",
+                heroTitle: "Taste the <span class='highlight'>Future</span>",
+                heroDesc: "Where AI meets culinary artistry. Experience flavors crafted by algorithms and perfected by chefs.",
+                langBtn: "عربي",
+                aiTitle: "AI RECOMMENDATION",
+                aiText: "Our AI analyzes flavor profiles and current trends to suggest the perfect dish for your taste.",
+                categories: [
+                    { id: 'all', name: 'All Menu' },
+                    { id: 'main', name: 'Main Courses' },
+                    { id: 'appetizer', name: 'Starters' },
+                    { id: 'dessert', name: 'Desserts' }
+                ],
+                menu: [
+                    { 
+                        id: 1, 
+                        title: "AI-Optimized Burger", 
+                        price: "AED 120", 
+                        desc: "Perfectly balanced by algorithms for optimal flavor experience.", 
+                        category: "main", 
+                        img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=800&fit=crop",
+                        badge: "AI Choice",
+                        badgeType: "best-seller"
+                    },
+                    { 
+                        id: 2, 
+                        title: "Smart Salmon", 
+                        price: "AED 65", 
+                        desc: "Temperature-perfect salmon with algorithmic seasoning.", 
+                        category: "appetizer", 
+                        img: "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?q=80&w=800&fit=crop",
+                        badge: "New",
+                        badgeType: "new"
+                    },
+                    { 
+                        id: 3, 
+                        title: "Algorithmic Chocolate", 
+                        price: "AED 55", 
+                        desc: "Dark chocolate dessert optimized for maximum satisfaction.", 
+                        category: "dessert", 
+                        img: "https://images.unsplash.com/photo-1624353365286-3f8d62daad51?q=80&w=800&fit=crop",
+                        badge: "",
+                        badgeType: ""
+                    },
+                    { 
+                        id: 4, 
+                        title: "Precision Ribeye", 
+                        price: "AED 180", 
+                        desc: "Perfectly cooked using AI temperature control.", 
+                        category: "main", 
+                        img: "https://images.unsplash.com/photo-1546964124-0cce460f38ef?q=80&w=800&fit=crop",
+                        badge: "",
+                        badgeType: ""
+                    }
+                ]
+            },
+            ar: {
+                logo: "لوكس بايتس",
+                heroTitle: "تذوق <span class='highlight'>المستقبل</span>",
+                heroDesc: "حيث يلتقي الذكاء الاصطناعي بالفن الطهي. جرب نكهات صممتها الخوارزميات وأتقنها الطهاة.",
+                langBtn: "English",
+                aiTitle: "توصية الذكاء الاصطناعي",
+                aiText: "يحلل ذكاؤنا الاصطناعي ملفات النكهات والاتجاهات الحالية لاقتراح الطبق المثالي لذوقك.",
+                categories: [
+                    { id: 'all', name: 'كل القائمة' },
+                    { id: 'main', name: 'الأطباق الرئيسية' },
+                    { id: 'appetizer', name: 'المقبلات' },
+                    { id: 'dessert', name: 'الحلويات' }
+                ],
+                menu: [
+                    { 
+                        id: 1, 
+                        title: "برجر محسن بالذكاء الاصطناعي", 
+                        price: "120 درهم", 
+                        desc: "متوازن تماماً بواسطة الخوارزميات لتجربة نكهة مثالية.", 
+                        category: "main", 
+                        img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=800&fit=crop",
+                        badge: "اختيار الذكاء",
+                        badgeType: "best-seller"
+                    },
+                    { 
+                        id: 2, 
+                        title: "سلمون ذكي", 
+                        price: "65 درهم", 
+                        desc: "سلمون مطهي بدرجة حرارة مثالية مع توابل خوارزمية.", 
+                        category: "appetizer", 
+                        img: "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?q=80&w=800&fit=crop",
+                        badge: "جديد",
+                        badgeType: "new"
+                    },
+                    { 
+                        id: 3, 
+                        title: "شوكولاتة خوارزمية", 
+                        price: "55 درهم", 
+                        desc: "حلوى شوكولاتة داكنة محسنة للرضا الأقصى.", 
+                        category: "dessert", 
+                        img: "https://images.unsplash.com/photo-1624353365286-3f8d62daad51?q=80&w=800&fit=crop",
+                        badge: "",
+                        badgeType: ""
+                    },
+                    { 
+                        id: 4, 
+                        title: "ريب آي دقيق", 
+                        price: "180 درهم", 
+                        desc: "مطهي تماماً باستخدام تحكم ذكي في درجة الحرارة.", 
+                        category: "main", 
+                        img: "https://images.unsplash.com/photo-1546964124-0cce460f38ef?q=80&w=800&fit=crop",
+                        badge: "",
+                        badgeType: ""
+                    }
+                ]
+            }
+        };
+
+        let currentLang = 'en';
+        let activeFilter = 'all';
+
+        // --- RENDER FUNCTIONS ---
+        function renderApp() {
+            const content = data[currentLang];
+            const isRTL = currentLang === 'ar';
+            
+            document.documentElement.setAttribute('dir', isRTL ? 'rtl' : 'ltr');
+            document.documentElement.setAttribute('lang', currentLang);
+
+            // Update text content
+            document.getElementById('header-logo').innerHTML = content.logo;
+            document.getElementById('hero-title').innerHTML = content.heroTitle;
+            document.getElementById('hero-desc').textContent = content.heroDesc;
+            document.getElementById('lang-span').textContent = content.langBtn;
+            document.getElementById('ai-title').innerHTML = `<i class="ri-brain-line"></i> ${content.aiTitle}`;
+            document.getElementById('ai-text').textContent = content.aiText;
+
+            // Render categories
+            const categoryContainer = document.getElementById('category-container');
+            categoryContainer.innerHTML = content.categories.map(cat => `
+                <button class="filter-btn ${cat.id === activeFilter ? 'active' : ''}" 
+                        onclick="filterMenu('${cat.id}')"
+                        aria-label="${cat.name}">
+                    ${cat.name}
+                </button>
+            `).join('');
+
+            // Render menu items
+            renderMenuItems(content.menu);
+        }
+
+        function renderMenuItems(items) {
+            const container = document.getElementById('menu-container');
+            const filtered = activeFilter === 'all' 
+                ? items 
+                : items.filter(i => i.category === activeFilter);
+            
+            container.innerHTML = filtered.map(item => {
+                const badgeClass = item.badgeType ? `badge ${item.badgeType}` : 'badge';
+                
+                return `
+                <article class="menu-item">
+                    <div class="item-img-box">
+                        <img src="${item.img}" alt="${item.title}" loading="lazy">
+                        ${item.badge ? `<span class="${badgeClass}">${item.badge}</span>` : ''}
+                    </div>
+                    <div class="item-info">
+                        <div class="item-header">
+                            <h3 class="item-title">${item.title}</h3>
+                            <span class="item-price">${item.price}</span>
+                        </div>
+                        <p class="item-desc">${item.desc}</p>
+                    </div>
+                </article>
+            `}).join('');
+
+            // Re-initialize intersection observer
+            observer.disconnect();
+            document.querySelectorAll('.menu-item').forEach(el => observer.observe(el));
+        }
+
+        // --- INTERACTIONS ---
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('theme-icon');
+            
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.setAttribute('data-theme', 'light');
+                icon.className = 'ri-moon-line';
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                icon.className = 'ri-sun-line';
+            }
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            
+            // Smooth language transition
+            document.body.style.opacity = '0.7';
+            setTimeout(() => {
+                renderApp();
+                document.body.style.opacity = '1';
+            }, 200);
+        }
+
+        function filterMenu(id) {
+            activeFilter = id;
+            
+            // Smooth filter animation
+            const menuItems = document.querySelectorAll('.menu-item');
+            menuItems.forEach(item => {
+                item.style.opacity = '0';
+                item.style.transform = 'translateY(20px)';
+            });
+            
+            setTimeout(() => {
+                renderApp();
+            }, 200);
+        }
+
+        // --- INTERSECTION OBSERVER ---
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('reveal');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        // --- INITIALIZATION ---
+        window.addEventListener('load', () => {
+            renderApp();
+            
+            // Hide loader with animation
+            setTimeout(() => {
+                const loader = document.getElementById('loader');
+                loader.style.opacity = '0';
+                
+                setTimeout(() => {
+                    loader.style.display = 'none';
+                    
+                    // Animate hero content after loader
+                    document.querySelector('.hero-content').style.animationDelay = '0s';
+                }, 600);
+            }, 1500);
+            
+            // Initialize menu items observation
+            document.querySelectorAll('.menu-item').forEach(el => observer.observe(el));
+        });
+    </script>
+</body>
+</html>
